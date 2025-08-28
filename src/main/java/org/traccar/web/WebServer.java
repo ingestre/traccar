@@ -128,6 +128,12 @@ public class WebServer implements LifecycleObject {
     private void initWebApp(ServletContextHandler servletHandler) throws IOException {
         String cache = config.getString(Keys.WEB_CACHE_CONTROL);
 
+        if (config.getBoolean(Keys.WEB_DEBUG)) {
+            servletHandler.setWelcomeFiles(new String[] {"debug.html", "index.html"});
+        } else {
+            servletHandler.setWelcomeFiles(new String[] {"release.html", "index.html"});
+        }
+
         Path baseReal = Paths.get(config.getString(Keys.WEB_PATH)).toRealPath(LinkOption.NOFOLLOW_LINKS);
         servletHandler.setBaseResource(ResourceFactory.of(servletHandler).newResource(baseReal));
 
@@ -151,11 +157,6 @@ public class WebServer implements LifecycleObject {
         filterHolder.setInitParameter("overridePath", overrideReal.toString());
         servletHandler.addFilter(filterHolder, "/*", EnumSet.of(DispatcherType.REQUEST));
 
-        if (config.getBoolean(Keys.WEB_DEBUG)) {
-            servletHandler.setWelcomeFiles(new String[] {"debug.html", "index.html"});
-        } else {
-            servletHandler.setWelcomeFiles(new String[] {"release.html", "index.html"});
-        }
     }
 
     private void initApi(ServletContextHandler servletHandler) {
